@@ -12,6 +12,7 @@ public interface GrupoRepository extends JpaRepository<Grupo, Long> {
     boolean existsByNomeGrupoIgnoreCase(String nomeGrupo);
     Optional<Grupo> findByIdGrupo(Long idGrupo);
     boolean existsByNomeGrupoIgnoreCaseAndIdGrupoNot(String nomeGrupo, Long idGrupo);
+    List<Grupo> findAllByOrientacao_Professor_RmProfessor(Long rmProfessor);
 
     @Query("SELECT g FROM Grupo g " +
             "WHERE (:ano IS NULL or g.ano = :ano) AND " +

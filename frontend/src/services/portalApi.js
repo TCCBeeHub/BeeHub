@@ -49,7 +49,6 @@ async function getList(
   );
 }
 
-// MUDANÇA: aceita tolerar 403 em chamadas específicas (allowForbidden)
 async function getOptional(path, signal, { allowForbidden = false } = {}) {
   try {
     return await apiRequest(path, { signal });
@@ -303,7 +302,6 @@ async function loadAlunoData({ base, user, signal }) {
   }
   const idGrupo = user.idGrupo ?? null;
 
-  // MUDANÇA: o GET do TCC tolera 403 (allowForbidden) para não derrubar o portal
   const [perfil, grupo, tcc] = await Promise.all([
     apiRequest(`/aluno/${enc(rm)}`, { signal }),
     idGrupo != null ? apiRequest(`/grupo/${enc(idGrupo)}`, { signal }) : null,
@@ -501,6 +499,13 @@ export function getGroupMessages(idGrupo, signal) {
 
 export function sendGroupMessage(idGrupo, conteudo) {
   return apiRequest(`/conversa/grupo/${enc(idGrupo)}`, {
+    method: "POST",
+    body: { conteudo },
+  });
+}
+
+export function enviarAvisoGeral(conteudo) {
+  return apiRequest("/conversa/geral", {
     method: "POST",
     body: { conteudo },
   });

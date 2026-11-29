@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { LogOut, Search, X } from "lucide-react";
+import { LogOut, Search, X, Megaphone } from "lucide-react"; // Importado Megaphone
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import logo from "/imagens/BeeHubHorizontal.jpeg";
 import { 
@@ -9,12 +9,13 @@ import {
   updateEntity, 
   updateProfessorGroup, 
   updateProfessorGroupTcc,
-  adicionarAlunoAoGrupo
+  adicionarAlunoAoGrupo,
+  enviarAvisoGeral // Importado a nova função
 } from "../../services/portalApi";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { ACCOUNT_PASSWORD_FIELDS, buildDeleteError, COLLECTION_CONFIG, filterCollection, getCollectionForSection, getPageTitle, getPathRecordId, getSectionFromPath, getTccCourse, matchesId, NAV_ITEMS, ROLE_LABELS } from "./portal-data";
-import { canDelete, canEdit, getBlankRecord, getNextTccCode, validateRecord } from "./portal-records";
+import { canDelete, canEdit, getBlankRecord, validateRecord } from "./portal-records";
 import { Dashboard } from "./Dashboard";
 import { ConversationPage } from "./ConversationPage";
 import { EntityForm, DetailDialog } from "./EntityForms";
@@ -149,9 +150,11 @@ export function PortalApp() {
     }
 
     if (!record && targetCollection === "tccs") {
-      // O backend gera o codTCC e o idGrupo agora, mas o frontend precisa
-      // do idGrupo no draft para exibir o "Grupo vinculado" na tela.
       if (role === "aluno") {
+        const tccExistente = data.tccs.find(t => String(t.idGrupo) === String(user?.idGrupo));
+        if (tccExistente) {
+          return openEditor("tccs", tccExistente);
+        }
         draft.idGrupo = Number(user?.idGrupo) || "";
       }
       if (role === "professor") {
@@ -162,7 +165,6 @@ export function PortalApp() {
       }
     }
 
-    // Professor criando grupo: abre o form preparado com idOrientacao vazio
     if (!record && targetCollection === "grupos" && role === "professor") {
       draft.quantidadeAlunos = 0;
       draft.alunosSelecionados = [];
@@ -212,16 +214,13 @@ export function PortalApp() {
             delete payload.quantidadeAlunos;
             delete payload.alunosSelecionados;
 
-            // O professor apenas usa a orientação que o Admin já criou
             if (!payload.idOrientacao) {
               setFormError("Selecione uma orientação para o grupo.");
               return;
             }
 
-            // 1. Cria o Grupo
             const grupoCriado = await createEntity(targetCollection, payload);
             
-            // 2. Insere os alunos
             if (alunosSelecionados.length > 0) {
               for (const rmAluno of alunosSelecionados) {
                 await adicionarAlunoAoGrupo(grupoCriado.idGrupo, rmAluno);
@@ -233,15 +232,10 @@ export function PortalApp() {
             await refreshPortal();
             return;
           } else {
-            // Admin criando grupo
             delete payload.quantidadeAlunos;
             delete payload.alunosSelecionados;
           }
         }
-
-        // A limpeza do TCC foi movida para a função createEntity no portalApi.js
-        // para manter o PortalApp mais limpo. O createEntity já monta a URL correta
-        // (/tcc/grupo/{idGrupo}) e envia apenas tema e descricao.
 
         if (targetCollection === "alunos") {
           for (const field of ["email", "descricao", "linkFoto", "idGrupo"]) {
@@ -265,6 +259,22 @@ export function PortalApp() {
       }
       setFormError(`Ocorreu um erro: ${detalhe}`);
       console.error("Erro no saveRecord:", error);
+    }
+  };
+
+  const handleAvisoGeral = async () => {
+    const texto = window.prompt("Digite o aviso que será enviado para TODOS os seus grupos:");
+    if (texto && texto.trim()) {
+      try {
+        setLoading(true);
+        await enviarAvisoGeral(texto.trim());
+        setFlash("Aviso enviado para todos os grupos com sucesso!");
+      } catch (e) {
+        setFlash(`Erro ao enviar aviso: ${e.message}`);
+      } finally {
+        setLoading(false);
+        await refreshPortal();
+      }
     }
   };
 
@@ -367,12 +377,14 @@ export function PortalApp() {
           title="Meus grupos"
           description="Crie grupos nas suas orientações e acompanhe alunos, TCCs e conversas em cada espaço."
           action={
-            <button
-              className="button button-primary"
-              onClick={() => openEditor("grupos", null)}
-            >
-              Novo grupo
-            </button>
+            <div style={{ display: "flex", gap: "8px" }}>
+              <button className="button button-secondary" onClick={handleAvisoGeral}>
+                <Megaphone size={16} /> Aviso Geral
+              </button>
+              <button className="button button-primary" onClick={() => openEditor("grupos", null)}>
+                Novo grupo
+              </button>
+            </div>
           }
         />
         <GroupCards data={data} groups={groups} />

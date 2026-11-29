@@ -4,11 +4,9 @@ import com.beehub.dto.request.MensagemGrupoRequestDTO;
 import com.beehub.dto.response.MensagemGrupoResponseDTO;
 import com.beehub.entity.Grupo;
 import com.beehub.entity.MensagemGrupo;
+import com.beehub.entity.Professor;
 import com.beehub.enums.TipoRemetenteMensagem;
-import com.beehub.exceptions.AcessoNaoPermitidoException;
-import com.beehub.exceptions.GrupoNaoEncontradoException;
-import com.beehub.exceptions.MensagemNaoEncontradaException;
-import com.beehub.exceptions.UsuarioNaoEncontradoException;
+import com.beehub.exceptions.*;
 import com.beehub.repository.AlunoRepository;
 import com.beehub.repository.GrupoRepository;
 import com.beehub.repository.MensagemGrupoRepository;
@@ -58,6 +56,26 @@ public class MensagemGrupoService {
         }
 
         return new MensagemGrupoResponseDTO(mensagemRepository.save(mensagem));
+    }
+
+    @Transactional
+    public void enviarParaTodosOsGrupos(Long rmProfessor, String conteudo){
+        Professor professor = professorRepository.findByRmProfessor(rmProfessor)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Professor não encontrado!"));
+
+        List<Grupo> grupos = grupoRepository.findAllByOrientacao_Professor_RmProfessor(rmProfessor);
+
+        if(grupos.isEmpty()){
+            throw new GrupoInvalidoException("Você não possui grupos válidos para enviar esta mensagem!");
+        }
+
+        for(Grupo grupo: grupos){
+            MensagemGrupo mensagem = new MensagemGrupo();
+            mensagem.setGrupo(grupo);
+            mensagem.setConteudo(conteudo.trim());
+            mensagem.setProfessor(professor);
+            mensagemRepository.save(mensagem);
+        }
     }
 
     @Transactional

@@ -61,7 +61,6 @@ export function ConversationPage({ role, user, data, groupId }) {
   const [editText, setEditText] = useState("");
   const [editBusy, setEditBusy] = useState(false);
 
-  // useEffect corrigido direto com a lógica
   useEffect(() => {
     if (activeGroupId == null || activeGroupId === "") {
       setMessages([]);
@@ -120,7 +119,6 @@ export function ConversationPage({ role, user, data, groupId }) {
     setError("");
     try {
       await editarMensagem(activeGroupId, idMensagem, content);
-      // Atualiza a lista localmente
       setMessages((current) => 
         current.map((msg) => 
           msg.idMensagem === idMensagem ? { ...msg, conteudo: content } : msg
@@ -229,6 +227,7 @@ export function ConversationPage({ role, user, data, groupId }) {
                           <p>{message.conteudo}</p>
                           <time>{formatMessageTime(message.enviadaEm)}</time>
                           
+                          {/* AQUI ESTÁ A CORREÇÃO: Só mostra os botões se for o autor da mensagem */}
                           {mine && (
                             <div className="message-actions">
                               <button onClick={() => { setEditingId(message.idMensagem); setEditText(message.conteudo); }} title="Editar">

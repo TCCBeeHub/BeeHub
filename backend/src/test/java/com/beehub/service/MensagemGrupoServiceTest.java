@@ -60,12 +60,12 @@ class MensagemGrupoServiceTest {
     void listsMessagesOnlyAfterCheckingTheProfessorGroupRelationship() {
         Grupo grupo = new Grupo();
         when(grupoRepository.findByIdGrupo(12L)).thenReturn(Optional.of(grupo));
-        when(mensagemRepository.findTop100ByGrupo_IdGrupoOrderByEnviadaEmDesc(12L))
+        when(mensagemRepository.findTop100ByGrupo_IdGrupoOrderByEnviadaEmAsc(12L))
                 .thenReturn(List.of());
 
         service.listar(12L, 12345L, TipoRemetenteMensagem.PROFESSOR);
 
         verify(usuarioValidator).validarProfessorGrupo(grupo, 12345L);
-        verify(mensagemRepository).findTop100ByGrupo_IdGrupoOrderByEnviadaEmDesc(12L);
+        verify(mensagemRepository).findTop100ByGrupo_IdGrupoOrderByEnviadaEmAsc(12L);
     }
 }

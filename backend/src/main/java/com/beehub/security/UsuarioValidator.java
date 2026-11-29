@@ -39,19 +39,17 @@ public class UsuarioValidator {
     }
 
     public void validarAcessoAoTcc(Grupo grupo, Long rmUsuario) {
-        Aluno buscarAluno = alunoRepository.findByRmAluno(rmUsuario).orElse(null);
-
-        if (buscarAluno != null) {
+        if (alunoRepository.existsByRmAluno(rmUsuario)){
             validarAlunoGrupo(grupo, rmUsuario);
+            return;
         }
 
-        Professor buscarProfessor = professorRepository.findByRmProfessor(rmUsuario).orElse(null);
-
-        if (buscarProfessor != null) {
+        if (professorRepository.existsByRmProfessor(rmUsuario)) {
             validarProfessorGrupo(grupo, rmUsuario);
-        } else {
-            throw new AcessoNaoPermitidoException("Você não tem permissão para fazer isto!");
+            return;
         }
+
+        throw new AcessoNaoPermitidoException("Você não tem permissão para fazer isto!");
     }
 
     public void validarRm(Long rm){

@@ -15,13 +15,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/conversa/grupo/{idGrupo}")
+@RequestMapping("/conversa")
 @RequiredArgsConstructor
 public class MensagemGrupoController {
     private final MensagemGrupoService mensagemService;
     private final SessaoValidator sessaoValidator;
 
-    @GetMapping
+    @GetMapping("/grupo/{idGrupo}")
     @ResponseStatus(HttpStatus.OK)
     public List<MensagemGrupoResponseDTO> listar(@PathVariable Long idGrupo,
                                                  HttpSession session) {
@@ -32,7 +32,15 @@ public class MensagemGrupoController {
         return mensagemService.listar(idGrupo, rm, tipo);
     }
 
-    @PostMapping
+    @PostMapping("/geral")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void enviarMensagemParaTodosOsGrupos(@Valid @RequestBody MensagemGrupoRequestDTO dto,
+                                                HttpSession session){
+        Long rmProfessor = sessaoValidator.validarProfessorLogado(session);
+        mensagemService.enviarParaTodosOsGrupos(rmProfessor, dto.conteudo());
+    }
+
+    @PostMapping("/grupo/{idGrupo}")
     @ResponseStatus(HttpStatus.CREATED)
     public MensagemGrupoResponseDTO enviar(@PathVariable Long idGrupo,
                                            @Valid @RequestBody MensagemGrupoRequestDTO dto,
@@ -43,6 +51,7 @@ public class MensagemGrupoController {
                 : sessaoValidator.validarAlunoLogado(session);
         return mensagemService.enviar(idGrupo, rm, tipo, dto);
     }
+
 
     @PutMapping("/{idMensagem}")
     @ResponseStatus(HttpStatus.OK)
