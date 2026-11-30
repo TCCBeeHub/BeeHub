@@ -53,7 +53,7 @@ public class MensagemGrupoController {
     }
 
 
-    @PutMapping("/{idMensagem}")
+    @PutMapping("/grupo/{idGrupo}/{idMensagem}")
     @ResponseStatus(HttpStatus.OK)
     public MensagemGrupoResponseDTO editar(@PathVariable Long idGrupo,
                                            @PathVariable Long idMensagem,
@@ -68,7 +68,7 @@ public class MensagemGrupoController {
         return mensagemService.editar(idGrupo, rm, idMensagem, tipo, dto.conteudo());
     }
 
-    @DeleteMapping("/{idMensagem}")
+    @DeleteMapping("/grupo/{idGrupo}/{idMensagem}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluir(@PathVariable Long idGrupo,
                         @PathVariable Long idMensagem,

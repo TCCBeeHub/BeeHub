@@ -2,11 +2,14 @@ package com.beehub.dto.comum;
 
 import com.beehub.enums.StatusTcc;
 
+import java.time.LocalDate;
+
 public record TccResumoDTO(
         Long codTcc,
         String nomeGrupo,
         String tema,
         String descricao,
         StatusTcc status,
-        String feedbackOrientador
+        String feedbackOrientador,
+        LocalDate dataCriacao
 ) {}

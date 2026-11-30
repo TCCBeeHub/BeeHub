@@ -69,7 +69,8 @@ public class TccService {
                 salvarTcc.getTema(),
                 salvarTcc.getDescricao(),
                 salvarTcc.getStatus(),
-                null
+                null,
+                salvarTcc.getDataCriacao()
         );
     }
 
@@ -171,7 +172,8 @@ public class TccService {
                 tcc.getTema(),
                 tcc.getDescricao(),
                 tcc.getStatus(),
-                null
+                null,
+                tcc.getDataCriacao()
         );
     }
 
@@ -191,7 +193,8 @@ public class TccService {
                 tcc.getTema(),
                 tcc.getDescricao(),
                 tcc.getStatus(),
-                tcc.getFeedbackOrientador()
+                tcc.getFeedbackOrientador(),
+                tcc.getDataCriacao()
         );
     }
 

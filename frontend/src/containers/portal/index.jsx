@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { LogOut, Search, X, Megaphone } from "lucide-react"; // Importado Megaphone
+import { LogOut, Search, X, Megaphone, AlertTriangle } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import logo from "/imagens/BeeHubHorizontal.jpeg";
 import { 
@@ -10,7 +10,8 @@ import {
   updateProfessorGroup, 
   updateProfessorGroupTcc,
   adicionarAlunoAoGrupo,
-  enviarAvisoGeral // Importado a nova função
+  removerAlunoDoGrupo,
+  enviarAvisoGeral
 } from "../../services/portalApi";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -21,7 +22,7 @@ import { ConversationPage } from "./ConversationPage";
 import { EntityForm, DetailDialog } from "./EntityForms";
 import { GroupWorkspacePage } from "./GroupWorkspacePage";
 import { ResourcePage } from "./ResourcePage";
-import { EmptyState, GroupCards, PageHeading, PublicCourseTccPage, ThemeToggle, UserProfilePage } from "./PortalShared";
+import { EmptyState, GroupCards, PageHeading, PublicCourseTccPage, ThemeToggle, UserProfilePage, StudentGroupCard } from "./PortalShared";
 import "./portal.css";
 
 export { LoginPage } from "./LoginPage";
@@ -40,7 +41,16 @@ export function PortalApp() {
   const [search, setSearch] = useState("");
   const [dialog, setDialog] = useState(null);
   const [formError, setFormError] = useState("");
-  
+
+  // Estados para o Aviso Geral
+  const [avisoGeralModal, setAvisoGeralModal] = useState(false);
+  const [avisoGeralTexto, setAvisoGeralTexto] = useState("");
+  const [avisoGeralBusy, setAvisoGeralBusy] = useState(false);
+
+  // Estados para Exclusão de Aluno do Grupo
+  const [alunoParaRemover, setAlunoParaRemover] = useState(null);
+  const [removendoAluno, setRemovendoAluno] = useState(false);
+
   const refreshPortal = useCallback(async (signal) => {
     setLoading(true);
     setLoadError("");
@@ -77,8 +87,7 @@ export function PortalApp() {
     ? NAV_ITEMS.aluno.filter((item) => !["tccs", "conversas"].includes(item.id))
     : NAV_ITEMS[role] || [];
   const isDetails = section === "tcc-detail";
-  const isGroupDetails = role === "professor" &&
-    section === "grupos" &&
+  const isGroupDetails = section === "grupos" &&
     location.pathname.split("/").filter(Boolean).length === 2;
   const collection = getCollectionForSection(section);
   const allowedSections = new Set(menu.map((item) => item.id));
@@ -263,18 +272,34 @@ export function PortalApp() {
   };
 
   const handleAvisoGeral = async () => {
-    const texto = window.prompt("Digite o aviso que será enviado para TODOS os seus grupos:");
-    if (texto && texto.trim()) {
-      try {
-        setLoading(true);
-        await enviarAvisoGeral(texto.trim());
-        setFlash("Aviso enviado para todos os grupos com sucesso!");
-      } catch (e) {
-        setFlash(`Erro ao enviar aviso: ${e.message}`);
-      } finally {
-        setLoading(false);
-        await refreshPortal();
-      }
+    if (!avisoGeralTexto.trim()) return;
+    setAvisoGeralBusy(true);
+    try {
+      await enviarAvisoGeral(avisoGeralTexto.trim());
+      setFlash("Aviso enviado para todos os grupos com sucesso!");
+      setAvisoGeralModal(false);
+      setAvisoGeralTexto("");
+      await refreshPortal();
+    } catch (e) {
+      setFlash(`Erro ao enviar aviso: ${e.message}`);
+    } finally {
+      setAvisoGeralBusy(false);
+    }
+  };
+
+  // Função para confirmar a remoção do aluno
+  const confirmarRemocaoAluno = async () => {
+    if (!alunoParaRemover) return;
+    setRemovendoAluno(true);
+    try {
+      await removerAlunoDoGrupo(alunoParaRemover.idGrupo, alunoParaRemover.rmAluno);
+      setFlash(`Aluno ${alunoParaRemover.nome} removido com sucesso!`);
+      setAlunoParaRemover(null);
+      await refreshPortal();
+    } catch (error) {
+      setFlash(`Erro ao remover aluno: ${error.message}`);
+    } finally {
+      setRemovendoAluno(false);
     }
   };
 
@@ -346,6 +371,22 @@ export function PortalApp() {
     ) : (
       <EmptyState title="Curso não encontrado" text="O curso selecionado não está disponível." />
     );
+  } else if (section === "grupos" && role === "aluno") {
+    // Tela do Aluno: card bonito de "Meu Grupo"
+    if (isGroupDetails) {
+      const group = data.grupos.find(g => String(g.idGrupo) === getPathRecordId(location.pathname));
+      page = group ? (
+        <GroupWorkspacePage group={group} data={data} user={user} onRefresh={() => refreshPortal()} />
+      ) : <EmptyState title="Grupo não encontrado" text="Você não está vinculado a este grupo." />;
+    } else {
+      const myGroup = data.grupos.find(g => String(g.idGrupo) === String(studentGroupId));
+      page = myGroup ? (
+        <>
+          <PageHeading eyebrow="MINHA ÁREA" title="Meu grupo" description="Acesse as informações do seu grupo, TCC e conversas." />
+          <StudentGroupCard group={myGroup} data={data} />
+        </>
+      ) : <EmptyState title="Nenhum grupo vinculado" text="Você ainda não foi adicionado a um grupo." />;
+    }
   } else if (role === "professor" && section === "grupos") {
     const groups = filterCollection(role, user, data, "grupos");
     const group = isGroupDetails
@@ -364,6 +405,7 @@ export function PortalApp() {
             : undefined
         }
         onRefresh={() => refreshPortal()}
+        onRemoveAluno={(aluno) => setAlunoParaRemover({ ...aluno, idGrupo: group.idGrupo })}
       />
     ) : isGroupDetails ? (
       <EmptyState
@@ -378,7 +420,7 @@ export function PortalApp() {
           description="Crie grupos nas suas orientações e acompanhe alunos, TCCs e conversas em cada espaço."
           action={
             <div style={{ display: "flex", gap: "8px" }}>
-              <button className="button button-secondary" onClick={handleAvisoGeral}>
+              <button className="button button-secondary" onClick={() => setAvisoGeralModal(true)}>
                 <Megaphone size={16} /> Aviso Geral
               </button>
               <button className="button button-primary" onClick={() => openEditor("grupos", null)}>
@@ -557,6 +599,82 @@ export function PortalApp() {
           onClose={closeDialog}
           onSave={saveRecord}
         />
+      )}
+
+      {/* MODAL DE AVISO GERAL */}
+      {avisoGeralModal && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setAvisoGeralModal(false)}>
+          <section className="entity-modal" role="dialog" aria-modal="true" style={{ maxWidth: "500px" }}>
+            <div className="modal-heading">
+              <div>
+                <span className="eyebrow">AVISO GERAL</span>
+                <h2>Enviar para todos os grupos</h2>
+              </div>
+              <button className="icon-action" onClick={() => setAvisoGeralModal(false)} aria-label="Fechar"><X size={19} /></button>
+            </div>
+            <p className="form-intro">
+              Esta mensagem será enviada para todos os seus grupos de orientação. Ela aparecerá na conversa de cada grupo.
+            </p>
+            <form onSubmit={(e) => { e.preventDefault(); handleAvisoGeral(); }}>
+              <div className="form-grid">
+                <label className="form-field" style={{ gridColumn: "1 / -1" }}>
+                  <span>Conteúdo do aviso</span>
+                  <textarea
+                    value={avisoGeralTexto}
+                    onChange={(e) => setAvisoGeralTexto(e.target.value)}
+                    rows={4}
+                    maxLength={1000}
+                    required
+                    placeholder="Digite o aviso que será enviado a todos os grupos..."
+                  />
+                </label>
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="button button-secondary" onClick={() => setAvisoGeralModal(false)} disabled={avisoGeralBusy}>
+                  Cancelar
+                </button>
+                <button type="submit" className="button button-primary" disabled={avisoGeralBusy || !avisoGeralTexto.trim()}>
+                  {avisoGeralBusy ? "Enviando..." : "Enviar Aviso"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {/* MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE ALUNO */}
+      {alunoParaRemover && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !removendoAluno && setAlunoParaRemover(null)}>
+          <section className="entity-modal" role="dialog" aria-modal="true" style={{ maxWidth: "400px", textAlign: "center" }}>
+            <div className="modal-heading" style={{ justifyContent: "center", marginBottom: "16px" }}>
+              <AlertTriangle size={48} color="#ef4444" />
+            </div>
+            <h2 style={{ marginTop: 0, marginBottom: "16px" }}>Remover aluno?</h2>
+            
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
+              {alunoParaRemover.linkFoto ? (
+                <img src={alunoParaRemover.linkFoto} alt={alunoParaRemover.nome} style={{ width: "64px", height: "64px", borderRadius: "50%", objectFit: "cover" }} />
+              ) : (
+                <div style={{ width: "64px", height: "64px", borderRadius: "50%", backgroundColor: "var(--bg-input)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "24px" }}>A</div>
+              )}
+              <strong style={{ fontSize: "18px" }}>{alunoParaRemover.nome}</strong>
+              <span style={{ color: "var(--text-secondary)" }}>RM {alunoParaRemover.rmAluno}</span>
+            </div>
+
+            <p style={{ marginBottom: "24px", color: "var(--text-secondary)" }}>
+              Tem certeza de que deseja remover este aluno do grupo? Ele não terá mais acesso às conversas nem ao TCC deste grupo.
+            </p>
+
+            <div className="modal-actions" style={{ justifyContent: "center" }}>
+              <button type="button" className="button button-secondary" onClick={() => setAlunoParaRemover(null)} disabled={removendoAluno}>
+                Cancelar
+              </button>
+              <button type="button" className="button button-danger" onClick={confirmarRemocaoAluno} disabled={removendoAluno}>
+                {removendoAluno ? "Removendo..." : "Sim, remover"}
+              </button>
+            </div>
+          </section>
+        </div>
       )}
     </div>
   );

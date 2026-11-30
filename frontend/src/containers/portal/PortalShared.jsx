@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Check, FileText, LockKeyhole, Moon, Pencil, Search, Sun, UserRound, UsersRound } from "lucide-react";
+import { ArrowRight, BookOpen, Check, FileText, LockKeyhole, Moon, Pencil, Search, Sun, UserRound, UsersRound, MessageCircle } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { COLLECTION_CONFIG, FIELD_LABELS, STATUS_LABELS, formatValue, 
-  getDetailFields, getTccCourse, orientationSummary } from "./portal-data";
+  getDetailFields, getTccCourse, orientationSummary, matchesId } from "./portal-data";
 
 export function PageHeading({ eyebrow, title, description, action }) {
   return (
@@ -174,6 +174,52 @@ export function GroupCards({ data, groups }) {
     </div>
   );
 }
+
+// --- COMPONENTE NOVO DO ALUNO ---
+export function StudentGroupCard({ group, data }) {
+  const orientation = data.orientacoes.find(o => matchesId(o.idOrientacao, group.idOrientacao));
+  const course = data.cursos.find(c => matchesId(c.idCurso, orientation?.idCurso));
+  const professor = data.professores.find(p => matchesId(p.rmProfessor, orientation?.rmProfessor));
+  const students = data.alunos.filter(a => matchesId(a.idGrupo, group.idGrupo));
+
+  return (
+    <div className="group-card" style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "24px", maxWidth: "800px" }}>
+      
+      {/* CABEÇALHO DO CARD */}
+      <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+        <div style={{ width: "80px", height: "80px", borderRadius: "16px", backgroundColor: "var(--bg-input)", overflow: "hidden", display: "flex", justifyContent: "center", alignItems: "center", flexShrink: 0 }}>
+          {group.linkFoto ? (
+            <img src={group.linkFoto} alt={group.nomeGrupo} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          ) : (
+            <UsersRound size={40} color="var(--text-secondary)" />
+          )}
+        </div>
+        <div>
+          <span className="eyebrow" style={{ color: "var(--brand-primary)" }}>MEU GRUPO</span>
+          <h2 style={{ margin: "4px 0", fontSize: "24px" }}>{group.nomeGrupo}</h2>
+          <p style={{ color: "var(--text-secondary)", margin: 0 }}>
+            Orientador: <strong>{professor?.nome || "Não informado"}</strong> · {course?.nome} ({orientation?.turma})
+          </p>
+          <p style={{ color: "var(--text-secondary)", margin: "4px 0 0 0", fontSize: "14px" }}>
+            {students.length} de {group.capacidadeMaxima} integrantes
+          </p>
+        </div>
+      </div>
+
+      {/* BOTÕES DE AÇÃO */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", borderTop: "1px solid var(--border)", paddingTop: "24px" }}>
+        <Link to={`/grupos/${group.idGrupo}`} className="button button-secondary" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "16px", fontSize: "15px" }}>
+          <FileText size={20} /> Acompanhar TCC <ArrowRight size={16} />
+        </Link>
+        <Link to="/conversas" className="button button-primary" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "16px", fontSize: "15px" }}>
+          <MessageCircle size={20} /> Acessar Conversas <ArrowRight size={16} />
+        </Link>
+      </div>
+
+    </div>
+  );
+}
+// --- FIM DO COMPONENTE NOVO ---
 
 export function UserProfilePage({ role, record, data, onEdit }) {
   const [photoError, setPhotoError] = useState(false);

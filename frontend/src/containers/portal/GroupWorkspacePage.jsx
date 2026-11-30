@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, FileText, MessageCircle, Pencil, Send, Trash2, UsersRound, UserPlus } from "lucide-react";
+import { ArrowLeft, Check, FileText, MessageCircle, Pencil, Send, Trash2, UsersRound, UserPlus, BookOpen, CalendarDays, UserCheck } from "lucide-react";
 import { Link } from "react-router-dom";
-import { updateProfessorGroupTcc, transitionTcc, adicionarAlunoAoGrupo, removerAlunoDoGrupo } from "../../services/portalApi";
+import { updateProfessorGroupTcc, transitionTcc, adicionarAlunoAoGrupo } from "../../services/portalApi";
 import { STATUS_LABELS, orientationSummary } from "./portal-data";
 import { ConversationPage } from "./ConversationPage";
 import { EmptyState, PageHeading, SafeExternalLink } from "./PortalShared";
@@ -13,7 +13,11 @@ export function GroupWorkspacePage({
   onEditGroup,
   onDeleteGroup,
   onRefresh,
+  onRemoveAluno,
 }) {
+  const isAluno = user?.rmAluno && !user?.rmProfessor;
+  const isProfessor = user?.rmProfessor;
+
   const tcc = data.tccs.find(
     (item) => String(item.idGrupo) === String(group.idGrupo),
   );
@@ -32,7 +36,6 @@ export function GroupWorkspacePage({
   const [tccBusy, setTccBusy] = useState(false);
   const [tccError, setTccError] = useState("");
 
-  // Estados para adicionar aluno
   const [alunoSelecionado, setAlunoSelecionado] = useState("");
   const [busyAluno, setBusyAluno] = useState(false);
 
@@ -46,7 +49,6 @@ export function GroupWorkspacePage({
     });
   }, [tcc]);
 
-  // Filtra alunos que são da mesma orientação (curso/turma) e ainda não estão no grupo
   const alunosDisponiveis = data.alunos.filter((aluno) => {
     const jaEstaNoGrupo = String(aluno.idGrupo) === String(group.idGrupo);
     const mesmoCurso = String(aluno.idCurso) === String(orientation?.idCurso);
@@ -64,19 +66,6 @@ export function GroupWorkspacePage({
       await onRefresh();
     } catch (error) {
       alert(error.message || "Erro ao adicionar aluno.");
-    } finally {
-      setBusyAluno(false);
-    }
-  };
-
-  const handleRemoveAluno = async (rmAluno) => {
-    if (!window.confirm("Remover este aluno do grupo?")) return;
-    setBusyAluno(true);
-    try {
-      await removerAlunoDoGrupo(group.idGrupo, rmAluno);
-      await onRefresh();
-    } catch (error) {
-      alert(error.message || "Erro ao remover aluno.");
     } finally {
       setBusyAluno(false);
     }
@@ -115,26 +104,31 @@ export function GroupWorkspacePage({
   return (
     <>
       <PageHeading
-        eyebrow="ACOMPANHAMENTO DO GRUPO"
+        eyebrow={isAluno ? "MEU GRUPO" : "ACOMPANHAMENTO DO GRUPO"}
         title={group.nomeGrupo}
-        description="Informações, participantes, TCC e conversas deste grupo."
+        description={isAluno ? "Acompanhe os detalhes do seu grupo, integrantes e TCC." : "Informações, participantes, TCC e conversas deste grupo."}
         action={
           <div className="group-workspace-actions">
-            <Link className="button button-secondary" to="/grupos">
-              <ArrowLeft size={16} /> Meus grupos
+            <Link className="button button-secondary" to={isAluno ? "/" : "/grupos"}>
+              <ArrowLeft size={16} /> {isAluno ? "Voltar ao início" : "Meus grupos"}
             </Link>
-            <button className="button button-secondary" onClick={onEditGroup}>
-              <Pencil size={15} /> Editar grupo
-            </button>
-            {onDeleteGroup && (
-              <button className="button button-danger" onClick={onDeleteGroup}>
-                <Trash2 size={15} /> Excluir
-              </button>
+            {isProfessor && (
+              <>
+                <button className="button button-secondary" onClick={onEditGroup}>
+                  <Pencil size={15} /> Editar grupo
+                </button>
+                {onDeleteGroup && (
+                  <button className="button button-danger" onClick={onDeleteGroup}>
+                    <Trash2 size={15} /> Excluir
+                  </button>
+                )}
+              </>
             )}
           </div>
         }
       />
 
+      {/* CARD DE RESUMO */}
       <section className="group-workspace-card">
         <div className="group-workspace-heading">
           <span className="group-card-icon"><UsersRound size={20} /></span>
@@ -143,26 +137,35 @@ export function GroupWorkspacePage({
             <h2>{group.nomeGrupo}</h2>
           </div>
         </div>
-        <dl className="detail-grid">
-          <div className="detail-field">
-            <dt>Orientação</dt>
-            <dd>{orientationSummary(group, data)}</dd>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px", marginTop: "16px" }}>
+          <div style={{ padding: "12px", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "rgba(255,255,255,0.02)" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-secondary)", fontSize: "12px", fontWeight: "bold", marginBottom: "4px" }}>
+              <UserCheck size={14} /> ORIENTADOR
+            </span>
+            <strong>{orientationSummary(group, data)}</strong>
           </div>
-          <div className="detail-field">
-            <dt>Ano letivo</dt>
-            <dd>{group.ano}</dd>
+          <div style={{ padding: "12px", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "rgba(255,255,255,0.02)" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-secondary)", fontSize: "12px", fontWeight: "bold", marginBottom: "4px" }}>
+              <BookOpen size={14} /> CURSO
+            </span>
+            <strong>{courseName}</strong>
           </div>
-          <div className="detail-field">
-            <dt>Curso</dt>
-            <dd>{courseName}</dd>
+          <div style={{ padding: "12px", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "rgba(255,255,255,0.02)" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-secondary)", fontSize: "12px", fontWeight: "bold", marginBottom: "4px" }}>
+              <CalendarDays size={14} /> ANO LETIVO
+            </span>
+            <strong>{group.ano}</strong>
           </div>
-          <div className="detail-field">
-            <dt>Integrantes</dt>
-            <dd>{students.length} de {group.capacidadeMaxima}</dd>
+          <div style={{ padding: "12px", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "rgba(255,255,255,0.02)" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-secondary)", fontSize: "12px", fontWeight: "bold", marginBottom: "4px" }}>
+              <UsersRound size={14} /> INTEGRANTES
+            </span>
+            <strong>{students.length} de {group.capacidadeMaxima}</strong>
           </div>
-        </dl>
+        </div>
       </section>
 
+      {/* PARTICIPANTES */}
       <section className="group-workspace-card">
         <div className="group-workspace-section-heading">
           <div>
@@ -178,19 +181,21 @@ export function GroupWorkspacePage({
               <li key={student.rmAluno} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   {student.linkFoto
-                    ? <img src={student.linkFoto} alt="" style={{ width: "32px", height: "32px", borderRadius: "50%" }} />
+                    ? <img src={student.linkFoto} alt="" style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover" }} />
                     : <span className="group-member-avatar"><UsersRound size={16} /></span>}
                   <span><strong>{student.nome || `RM ${student.rmAluno}`}</strong><small>RM {student.rmAluno}</small></span>
                 </div>
-                <button 
-                  className="button button-danger" 
-                  style={{ padding: "4px 8px", height: "auto" }}
-                  onClick={() => handleRemoveAluno(student.rmAluno)}
-                  disabled={busyAluno}
-                  title="Remover aluno"
-                >
-                  <Trash2 size={14} />
-                </button>
+                {isProfessor && onRemoveAluno && (
+                  <button 
+                    className="button button-danger" 
+                    style={{ padding: "4px 8px", height: "auto" }}
+                    onClick={() => onRemoveAluno(student)}
+                    disabled={busyAluno}
+                    title="Remover aluno"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -198,8 +203,8 @@ export function GroupWorkspacePage({
           <p className="group-workspace-empty">Ainda não há alunos vinculados a este grupo.</p>
         )}
 
-        {/* ÁREA PARA ADICIONAR NOVOS ALUNOS */}
-        {alunosDisponiveis.length > 0 && students.length < (group.capacidadeMaxima || 4) && (
+        {/* ÁREA PARA ADICIONAR NOVOS ALUNOS (APENAS PROFESSOR) */}
+        {isProfessor && alunosDisponiveis.length > 0 && students.length < (group.capacidadeMaxima || 4) && (
           <div style={{ marginTop: "16px", padding: "16px", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "rgba(255,255,255,0.02)" }}>
             <strong style={{ display: "block", marginBottom: "8px" }}>Adicionar novo aluno</strong>
             <div style={{ display: "flex", gap: "8px" }}>
@@ -227,6 +232,7 @@ export function GroupWorkspacePage({
         )}
       </section>
 
+      {/* TCC */}
       <section className="group-workspace-card">
         <div className="group-workspace-section-heading">
           <div>
@@ -266,30 +272,32 @@ export function GroupWorkspacePage({
                     <span className="group-workspace-empty">Nenhum arquivo ou link enviado ainda.</span>
                   )}
                 </div>
-                <div className="group-tcc-actions">
-                  <button
-                    className="button button-secondary"
-                    onClick={() => setEditingTcc(true)}
-                    disabled={tccBusy}
-                  >
-                    <Pencil size={15} /> Orientar conteúdo e arquivos
-                  </button>
-                  {tcc.status === "ENTREGUE" && (
-                    <>
-                      <button className="button button-primary" onClick={() => updateTccStatus("aprovar")} disabled={tccBusy}>
-                        Aprovar
-                      </button>
-                      <button className="button button-danger" onClick={() => updateTccStatus("reprovar")} disabled={tccBusy}>
-                        Solicitar correção
-                      </button>
-                    </>
-                  )}
-                  {tcc.status === "APROVADO" && (
-                    <button className="button button-primary" onClick={() => updateTccStatus("publicar")} disabled={tccBusy}>
-                      Publicar TCC
+                {isProfessor && (
+                  <div className="group-tcc-actions">
+                    <button
+                      className="button button-secondary"
+                      onClick={() => setEditingTcc(true)}
+                      disabled={tccBusy}
+                    >
+                      <Pencil size={15} /> Orientar conteúdo e arquivos
                     </button>
-                  )}
-                </div>
+                    {tcc.status === "ENTREGUE" && (
+                      <>
+                        <button className="button button-primary" onClick={() => updateTccStatus("aprovar")} disabled={tccBusy}>
+                          Aprovar
+                        </button>
+                        <button className="button button-danger" onClick={() => updateTccStatus("reprovar")} disabled={tccBusy}>
+                          Solicitar correção
+                        </button>
+                      </>
+                    )}
+                    {tcc.status === "APROVADO" && (
+                      <button className="button button-primary" onClick={() => updateTccStatus("publicar")} disabled={tccBusy}>
+                        Publicar TCC
+                      </button>
+                    )}
+                  </div>
+                )}
               </>
             ) : (
               <form className="group-tcc-form" onSubmit={saveTcc}>
@@ -331,12 +339,13 @@ export function GroupWorkspacePage({
           </>
         ) : (
           <EmptyState
-            title="Este grupo ainda não tem TCC"
-            text="Quando um integrante cadastrar o trabalho, o acompanhamento aparecerá aqui."
+            title="Nenhum TCC cadastrado ainda"
+            text={isAluno ? "Vá até a aba 'Meu TCC' para cadastrar o tema do seu trabalho." : "Quando o grupo cadastrar o trabalho, o acompanhamento aparecerá aqui."}
           />
         )}
       </section>
 
+      {/* CHAT */}
       <section className="group-workspace-card">
         <div className="group-workspace-section-heading">
           <div>
@@ -346,7 +355,7 @@ export function GroupWorkspacePage({
           <span className="local-message-tag"><Send size={12} /> PRIVADA</span>
         </div>
         <ConversationPage
-          role="professor"
+          role={isAluno ? "aluno" : "professor"}
           user={user}
           data={data}
           groupId={group.idGrupo}

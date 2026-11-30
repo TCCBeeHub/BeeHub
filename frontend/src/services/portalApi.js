@@ -469,6 +469,12 @@ export function updateProfessorGroup(idGrupo, record) {
   });
 }
 
+export function entregarTcc(codTcc) {
+  return apiRequest(`/tcc/${enc(codTcc)}/entregar`, {
+    method: "PUT",
+  });
+}
+
 export function getProfessorGroupTcc(idGrupo, signal) {
   return getOptional(`/tcc/professor/grupo/${enc(idGrupo)}`, signal);
 }
