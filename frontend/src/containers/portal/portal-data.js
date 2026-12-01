@@ -188,14 +188,7 @@ export function buildDeleteError(collection, record, data) {
     return "Este professor possui orientações vinculadas.";
   }
   if (collection === "orientacoes" && data.grupos.some((item) => item.idOrientacao === record.idOrientacao)) {
-    return "Esta orientação possui grupos vinculados.";
-  }
-  if (
-    collection === "grupos" &&
-    (data.alunos.some((item) => item.idGrupo === record.idGrupo) ||
-      data.tccs.some((item) => item.idGrupo === record.idGrupo))
-  ) {
-    return "Este grupo possui alunos ou um TCC vinculado.";
+    return "Exclua os grupos vinculados antes de excluir esta orientação.";
   }
   return "";
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getPortalData, updateStudentTcc } from "./portalApi";
+import { deleteEntity, getPortalData, updateStudentTcc } from "./portalApi";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -41,6 +41,26 @@ describe("TCC updates", () => {
       linkArtigo: "",
       linkSite: "",
       linkSlide: "",
+    });
+  });
+
+  describe("orientation deletion", () => {
+    it("uses the backend route keyed by professor and course", async () => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        new Response(null, { status: 204 }),
+      );
+      vi.stubGlobal("fetch", fetchMock);
+
+      await deleteEntity("orientacoes", 7, {
+        idOrientacao: 7,
+        rmProfessor: 12345,
+        idCurso: 9,
+      });
+
+      expect(fetchMock.mock.calls[0][0]).toMatch(
+        /\/orientacao\/professor\/12345\/curso\/9$/,
+      );
+      expect(fetchMock.mock.calls[0][1].method).toBe("DELETE");
     });
   });
 });

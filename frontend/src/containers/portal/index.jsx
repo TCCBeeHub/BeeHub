@@ -314,11 +314,16 @@ export function PortalApp() {
       closeDialog();
       return;
     }
-    if (!window.confirm(`Excluir este registro de ${COLLECTION_CONFIG[targetCollection].singular}?`)) {
+    const confirmation = targetCollection === "orientacoes"
+      ? "Excluir esta orientação? Todos os grupos vinculados precisam ser excluídos antes."
+      : targetCollection === "grupos"
+        ? "Excluir este grupo? Os alunos serão desvinculados e um TCC ainda não aprovado ou publicado será apagado. TCC aprovado ou publicado impede a exclusão."
+        : `Excluir este registro de ${COLLECTION_CONFIG[targetCollection].singular}?`;
+    if (!window.confirm(confirmation)) {
       return;
     }
     try {
-      await deleteEntity(targetCollection, record[key]);
+      await deleteEntity(targetCollection, record[key], record);
       closeDialog();
       setFlash("Registro excluído do servidor.");
       await refreshPortal();

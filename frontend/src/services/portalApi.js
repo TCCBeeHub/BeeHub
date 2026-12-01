@@ -545,9 +545,18 @@ export function excluirMensagem(idGrupo, idMensagem) {
   });
 }
 
-export function deleteEntity(collection, key) {
+export function deleteEntity(collection, key, record) {
   const path = COLLECTION_PATHS[collection];
   if (!path) throw new Error(`Coleção inválida: ${collection}.`);
+  if (collection === "orientacoes") {
+    if (record?.rmProfessor == null || record?.idCurso == null) {
+      throw new Error("Não foi possível identificar o professor e o curso da orientação.");
+    }
+    return apiRequest(
+      `/orientacao/professor/${enc(record.rmProfessor)}/curso/${enc(record.idCurso)}`,
+      { method: "DELETE" },
+    );
+  }
   return apiRequest(`${path}/${encodeURIComponent(String(key))}`, {
     method: "DELETE",
   });

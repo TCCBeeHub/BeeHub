@@ -8,19 +8,20 @@ import com.beehub.dto.update.GrupoProfessorAtualizarDTO;
 import com.beehub.entity.Aluno;
 import com.beehub.entity.Grupo;
 import com.beehub.entity.Orientacao;
+import com.beehub.entity.Tcc;
 import com.beehub.enums.StatusTcc;
 import com.beehub.exceptions.*;
 import com.beehub.repository.AlunoRepository;
 import com.beehub.repository.GrupoRepository;
 import com.beehub.repository.OrientacaoRepository;
 import com.beehub.repository.ProfessorRepository;
-import com.beehub.security.SessaoValidator;
+import com.beehub.repository.TccRepository;
 import com.beehub.security.UsuarioValidator;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -31,16 +32,18 @@ public class GrupoService {
     private final GrupoRepository grupoRepository;
     private final OrientacaoRepository orientacaoRepository;
     private final ProfessorRepository professorRepository;
+    private final TccRepository tccRepository;
     private final UsuarioValidator usuarioValidator;
     private static final String URL_FOTO_PADRAO = "/imagens/foto-sem-perfil.png";
 
     public GrupoService(AlunoRepository alunoRepository, GrupoRepository grupoRepository,
                         ProfessorRepository professorRepository, OrientacaoRepository orientacaoRepository,
-                        UsuarioValidator usuarioValidator){
+                        TccRepository tccRepository, UsuarioValidator usuarioValidator){
         this.alunoRepository = alunoRepository;
         this.grupoRepository = grupoRepository;
         this.orientacaoRepository = orientacaoRepository;
         this.professorRepository = professorRepository;
+        this.tccRepository = tccRepository;
         this.usuarioValidator = usuarioValidator;
     }
 
@@ -321,15 +324,45 @@ public class GrupoService {
 
         validarProfessorGrupo(deletarGrupo, rmProfessor);
 
-        if(!deletarGrupo.getAlunos().isEmpty()){
-            throw new GrupoContemAlunosException("Este grupo contém alunos!");
+        excluirGrupos(List.of(deletarGrupo));
+    }
+
+    private void excluirGrupos(List<Grupo> grupos){
+        grupos.forEach(this::validarTccRemovivel);
+
+        List<Aluno> alunos = grupos.stream()
+                .filter(grupo -> grupo.getAlunos() != null)
+                .flatMap(grupo -> grupo.getAlunos().stream())
+                .toList();
+        alunos.forEach(aluno -> aluno.setGrupo(null));
+        if(!alunos.isEmpty()){
+            alunoRepository.saveAll(alunos);
+            alunoRepository.flush();
         }
 
-        if(deletarGrupo.getTcc() != null){
-            throw new GrupoContemTccException("Este grupo está desenvolvendo o TCC!");
+        List<Tcc> tccs = new ArrayList<>();
+        for(Grupo grupo : grupos){
+            Tcc tcc = grupo.getTcc();
+            if(tcc != null){
+                tccs.add(tcc);
+            }
+        }
+        if(!tccs.isEmpty()){
+            tccRepository.deleteAll(tccs);
+            tccRepository.flush();
         }
 
-        grupoRepository.delete(deletarGrupo);
+        grupoRepository.deleteAll(grupos);
+    }
+
+    private void validarTccRemovivel(Grupo grupo){
+        Tcc tcc = grupo.getTcc();
+        if(tcc != null && (tcc.getStatus() == StatusTcc.APROVADO
+                || tcc.getStatus() == StatusTcc.PUBLICADO)){
+            throw new GrupoContemTccException(
+                    "O grupo possui um TCC aprovado ou publicado e não pode ser excluído."
+            );
+        }
     }
 
     private void validarProfessorGrupo(Grupo grupo, Long rmProfessor){

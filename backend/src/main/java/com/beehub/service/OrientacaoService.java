@@ -104,7 +104,9 @@ public class OrientacaoService {
                 .orElseThrow(() -> new OrientacaoNaoEncontradaException("Orientação inválida!"));
 
         if(!buscarOrientacao.getGrupos().isEmpty()){
-            throw new RecursoNaoPermitidoException("O professor orienta grupos!");
+            throw new RecursoNaoPermitidoException(
+                    "Exclua os grupos vinculados antes de excluir esta orientação."
+            );
         }
 
         orientacaoRepository.delete(buscarOrientacao);
