@@ -23,6 +23,11 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
+    @ExceptionHandler(SessaoNaoAutenticadaException.class)
+    public ResponseEntity<Map<String, Object>> handleSessaoNaoAutenticada(SessaoNaoAutenticadaException ex){
+        return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
+    }
+
     @ExceptionHandler(AcessoNaoPermitidoException.class)
     public ResponseEntity<Map<String, Object>> handleAcessoNaoPermitido(AcessoNaoPermitidoException ex){
         return buildErrorResponse(ex.getMessage(), HttpStatus.FORBIDDEN);

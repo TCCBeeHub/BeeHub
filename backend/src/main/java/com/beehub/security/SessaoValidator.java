@@ -1,6 +1,7 @@
 package com.beehub.security;
 
 import com.beehub.exceptions.AcessoNaoPermitidoException;
+import com.beehub.exceptions.SessaoNaoAutenticadaException;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +22,8 @@ public class SessaoValidator {
         Object adminId = session.getAttribute(ADMINISTRADOR);
 
         if(adminId == null){
-            throw new AcessoNaoPermitidoException("É necessário realizar o login!");
+            validarSessaoAtiva(session);
+            throw new AcessoNaoPermitidoException("Acesso restrito a administradores.");
         }
     }
 
@@ -29,7 +31,8 @@ public class SessaoValidator {
         Long alunoRM = (Long) session.getAttribute(ALUNO);
 
         if(alunoRM == null){
-            throw new AcessoNaoPermitidoException("É necessário realizar o login!");
+            validarSessaoAtiva(session);
+            throw new AcessoNaoPermitidoException("Acesso restrito a alunos.");
         }
 
         if(!alunoRM.equals(rmAluno)){
@@ -40,8 +43,9 @@ public class SessaoValidator {
     public Long validarAlunoLogado(HttpSession session){
         Long alunoRM = (Long) session.getAttribute(ALUNO);
 
-        if(session.getAttribute(ALUNO) == null){
-            throw new AcessoNaoPermitidoException("É necessário realizar o login!");
+        if(alunoRM == null){
+            validarSessaoAtiva(session);
+            throw new AcessoNaoPermitidoException("Acesso restrito a alunos.");
         }
 
         return alunoRM;
@@ -50,8 +54,9 @@ public class SessaoValidator {
     public Long validarProfessorLogado(HttpSession session){
         Long professorRM = (Long) session.getAttribute(PROFESSOR);
 
-        if(session.getAttribute(PROFESSOR) == null){
-            throw new AcessoNaoPermitidoException("É necessário realizar o login!");
+        if(professorRM == null){
+            validarSessaoAtiva(session);
+            throw new AcessoNaoPermitidoException("Acesso restrito a professores.");
         }
 
         return professorRM;
@@ -61,7 +66,8 @@ public class SessaoValidator {
         Long professorRM = (Long) session.getAttribute(PROFESSOR);
 
         if(professorRM == null){
-            throw new AcessoNaoPermitidoException("É necessário realizar o login!");
+            validarSessaoAtiva(session);
+            throw new AcessoNaoPermitidoException("Acesso restrito a professores.");
         }
 
         if(!professorRM.equals(rmProfessor)){
@@ -72,6 +78,7 @@ public class SessaoValidator {
     public void validarAdminOuProfessor(HttpSession session){
         if(session.getAttribute(ADMINISTRADOR) == null
         && session.getAttribute(PROFESSOR) == null){
+            validarSessaoAtiva(session);
             throw new AcessoNaoPermitidoException("Acesso restrito a professores/coordenação!");
         }
     }
@@ -84,6 +91,7 @@ public class SessaoValidator {
             validarProfessor(session, rmProfessor);
         }
         else{
+            validarSessaoAtiva(session);
             throw new AcessoNaoPermitidoException("Você não tem permissão para fazer isto!");
         }
     }
@@ -92,7 +100,15 @@ public class SessaoValidator {
         if(session.getAttribute(ADMINISTRADOR) == null
         && session.getAttribute(ALUNO) == null
         && session.getAttribute(PROFESSOR) == null){
-            throw new AcessoNaoPermitidoException("Acesso restrito a alunos/professores/coordenação!");
+            validarSessaoAtiva(session);
+        }
+    }
+
+    private void validarSessaoAtiva(HttpSession session){
+        if(session.getAttribute(ADMINISTRADOR) == null
+        && session.getAttribute(ALUNO) == null
+        && session.getAttribute(PROFESSOR) == null){
+            throw new SessaoNaoAutenticadaException("É necessário realizar o login!");
         }
     }
 }
