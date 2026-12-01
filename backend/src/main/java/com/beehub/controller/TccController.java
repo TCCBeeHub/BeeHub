@@ -2,6 +2,7 @@ package com.beehub.controller;
 
 import com.beehub.dto.comum.TccResumoDTO;
 import com.beehub.dto.request.TccRequestDTO;
+import com.beehub.dto.request.TccAlunoRequestAtualizarDTO;
 import com.beehub.dto.response.TccPublicadoResponseDTO;
 import com.beehub.dto.response.TccResponseDTO;
 import com.beehub.dto.response.TccStatusResponseDTO;
@@ -36,7 +37,7 @@ public class TccController {
     @PutMapping("/grupo/{idGrupo}")
     @ResponseStatus(HttpStatus.OK)
     public TccResponseDTO atualizarTcc(@PathVariable Long idGrupo,
-                                       @Valid @RequestBody TccRequestAtualizarDTO dto,
+                                       @Valid @RequestBody TccAlunoRequestAtualizarDTO dto,
                                        HttpSession session){
         Long rmAluno = sessaoValidator.validarAlunoLogado(session);
         return tccService.atualizarTcc(dto, idGrupo, rmAluno);

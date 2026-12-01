@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getPortalData } from "./portalApi";
+import { getPortalData, updateStudentTcc } from "./portalApi";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -17,5 +17,30 @@ describe("portal data loading", () => {
     ).rejects.toThrow(
       "Não foi possível conectar ao servidor. Verifique se a API Java está disponível.",
     );
+  });
+});
+
+describe("TCC updates", () => {
+  it("updates a student TCC through its group route", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await updateStudentTcc(42, {
+      tema: "BeeHub",
+      descricao: "",
+      linkArtigo: "",
+      linkSite: "",
+      linkSlide: "",
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/tcc\/grupo\/42$/);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      descricao: "",
+      linkArtigo: "",
+      linkSite: "",
+      linkSlide: "",
+    });
   });
 });

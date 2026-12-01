@@ -2,6 +2,7 @@ package com.beehub.service;
 
 import com.beehub.dto.comum.TccResumoDTO;
 import com.beehub.dto.request.TccRequestDTO;
+import com.beehub.dto.request.TccAlunoRequestAtualizarDTO;
 import com.beehub.dto.response.TccPublicadoResponseDTO;
 import com.beehub.dto.response.TccResponseDTO;
 import com.beehub.dto.response.TccStatusResponseDTO;
@@ -38,7 +39,7 @@ public class TccService {
     @Transactional
     public TccResumoDTO criarTcc(TccRequestDTO dto, Long idGrupo, Long rmAluno){
         String temaNormalizado = dto.tema().trim();
-        String descricao = dto.descricao();
+        String descricao = dto.descricao() == null ? "" : dto.descricao().trim();
 
         Grupo grupo = grupoRepository.findByIdGrupo(idGrupo)
                 .orElseThrow(() -> new GrupoNaoEncontradoException("Grupo não encontrado!"));
@@ -75,7 +76,7 @@ public class TccService {
     }
 
     @Transactional
-    public TccResponseDTO atualizarTcc(TccRequestAtualizarDTO dto, Long idGrupo, Long rmAluno){
+    public TccResponseDTO atualizarTcc(TccAlunoRequestAtualizarDTO dto, Long idGrupo, Long rmAluno){
         String novaDescricao = dto.descricao();
         String novoLinkArtigoNormalizado = dto.linkArtigo();
         String novoLinkSiteNormalizado = dto.linkSite();
@@ -89,19 +90,19 @@ public class TccService {
         Tcc atualizarTcc = tccRepository.findByGrupo_IdGrupo(idGrupo)
                 .orElseThrow(() -> new TccNaoEncontradoException("TCC não encontrado!"));
 
-        if(novaDescricao != null && !novaDescricao.isBlank()){
-            atualizarTcc.setDescricao(novaDescricao);
+        if(novaDescricao != null){
+            atualizarTcc.setDescricao(novaDescricao.trim());
         }
 
-        if(novoLinkArtigoNormalizado != null && !novoLinkArtigoNormalizado.isBlank()){
+        if(novoLinkArtigoNormalizado != null){
             atualizarTcc.setLinkArtigo(novoLinkArtigoNormalizado.trim());
         }
 
-        if(novoLinkSiteNormalizado != null && !novoLinkSiteNormalizado.isBlank()){
+        if(novoLinkSiteNormalizado != null){
             atualizarTcc.setLinkSite(novoLinkSiteNormalizado.trim());
         }
 
-        if(novoLinkSlideNormalizado != null && !novoLinkSlideNormalizado.isBlank()){
+        if(novoLinkSlideNormalizado != null){
             atualizarTcc.setLinkSlide(novoLinkSlideNormalizado.trim());
         }
 

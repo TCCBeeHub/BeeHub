@@ -225,7 +225,7 @@ export function EntityForm({
                       ))}
                     </select>
                   ) : type === "textarea" ? (
-                    <textarea value={value} disabled={isDisabled} required={!["descricao"].includes(field)} rows={field === "descricao" ? 4 : 2} onChange={(event) => onChange(field, event.target.value)} />
+                    <textarea value={value} disabled={isDisabled} required={collection === "tccs" || field !== "descricao"} rows={field === "descricao" ? 4 : 2} onChange={(event) => onChange(field, event.target.value)} />
                   ) : (
                     <input
                       type={type}

@@ -457,6 +457,21 @@ export function updateEntity(collection, key, record) {
   });
 }
 
+export function updateStudentTcc(idGrupo, record) {
+  if (idGrupo == null || idGrupo === "") {
+    throw new Error("Não foi possível identificar o grupo do TCC.");
+  }
+  return apiRequest(`/tcc/grupo/${enc(idGrupo)}`, {
+    method: "PUT",
+    body: {
+      descricao: record.descricao,
+      linkArtigo: record.linkArtigo,
+      linkSite: record.linkSite,
+      linkSlide: record.linkSlide,
+    },
+  });
+}
+
 export function updateProfessorGroup(idGrupo, record) {
   return apiRequest(`/grupo/${enc(idGrupo)}/professor`, {
     method: "PUT",

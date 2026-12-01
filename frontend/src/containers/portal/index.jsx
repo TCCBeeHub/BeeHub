@@ -9,6 +9,7 @@ import {
   updateEntity, 
   updateProfessorGroup, 
   updateProfessorGroupTcc,
+  updateStudentTcc,
   adicionarAlunoAoGrupo,
   removerAlunoDoGrupo,
   enviarAvisoGeral
@@ -205,6 +206,8 @@ export function PortalApp() {
           await updateProfessorGroup(editingKey, record);
         } else if (role === "professor" && targetCollection === "tccs") {
           await updateProfessorGroupTcc(record.idGrupo, record);
+        } else if (role === "aluno" && targetCollection === "tccs") {
+          await updateStudentTcc(record.idGrupo, record);
         } else {
           await updateEntity(targetCollection, editingKey, record);
         }
