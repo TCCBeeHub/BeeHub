@@ -442,6 +442,12 @@ export function createEntity(collection, record) {
     });
   }
 
+  if (collection === "orientacoes") {
+    const orientation = { ...record };
+    delete orientation.idOrientacao;
+    return apiRequest("/orientacao", { method: "POST", body: orientation });
+  }
+
   // Outras rotas normais
   const path = COLLECTION_PATHS[collection];
   if (!path) throw new Error(`Coleção inválida: ${collection}.`);

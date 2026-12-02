@@ -18,7 +18,7 @@ export function getBlankRecord(collection, data) {
       idGrupo: "",
       idCurso: "",
     },
-    orientacoes: { idOrientacao: max("idOrientacao"), idCurso: "", rmProfessor: "", turma: "A" },
+    orientacoes: { idCurso: "", rmProfessor: "", turma: "A" },
     grupos: {
       idGrupo: max("idGrupo"),
       nomeGrupo: "",
@@ -58,10 +58,11 @@ export function getNextTccCode(data) {
 export function validateRecord(collection, record, data, editingKey, role, user) {
   const config = COLLECTION_CONFIG[collection];
   const key = config.key;
-  // Curso e TCC têm a chave gerada pelo backend na criação
+  // Curso, orientação e TCC têm suas chaves geradas pelo backend na criação
   const generatedCourseId = collection === "cursos" && !editingKey;
   const generatedTccCode = collection === "tccs" && !editingKey;
-  const generatedKey = generatedCourseId || generatedTccCode;
+  const generatedOrientationId = collection === "orientacoes" && !editingKey;
+  const generatedKey = generatedCourseId || generatedTccCode || generatedOrientationId;
 
   if (!generatedKey && !String(record[key] ?? "").trim()) {
     return `${FIELD_LABELS[key]} é obrigatório.`;

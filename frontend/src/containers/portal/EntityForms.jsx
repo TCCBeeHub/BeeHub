@@ -14,6 +14,7 @@ export function EntityForm({
     cursos: ["nome", "quantAlunos", "periodo", "codEtec"],
     professores: ["rmProfessor", "nome"],
     alunos: ["rmAluno", "nome", "turma", "idCurso"],
+    orientacoes: ["idCurso", "rmProfessor", "turma"],
   };
 
   const isProfessorCreatingGroup = role === "professor" && collection === "grupos" && !editing;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { deleteEntity, getPortalData, updateStudentTcc } from "./portalApi";
+import { createEntity, deleteEntity, getPortalData, updateStudentTcc } from "./portalApi";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -61,6 +61,29 @@ describe("TCC updates", () => {
         /\/orientacao\/professor\/12345\/curso\/9$/,
       );
       expect(fetchMock.mock.calls[0][1].method).toBe("DELETE");
+    });
+  });
+
+  describe("orientation creation", () => {
+    it("does not send the auto-generated orientation key", async () => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        new Response(null, { status: 201 }),
+      );
+      vi.stubGlobal("fetch", fetchMock);
+
+      await createEntity("orientacoes", {
+        idOrientacao: 99,
+        idCurso: 9,
+        rmProfessor: 12345,
+        turma: "A",
+      });
+
+      expect(fetchMock.mock.calls[0][0]).toMatch(/\/orientacao$/);
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+        idCurso: 9,
+        rmProfessor: 12345,
+        turma: "A",
+      });
     });
   });
 });

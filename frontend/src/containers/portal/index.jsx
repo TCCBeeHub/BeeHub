@@ -214,6 +214,7 @@ export function PortalApp() {
       } else {
         const payload = { ...record };
         if (targetCollection === "cursos") delete payload.idCurso;
+        if (targetCollection === "orientacoes") delete payload.idOrientacao;
 
         if (targetCollection === "grupos") {
           delete payload.idGrupo;

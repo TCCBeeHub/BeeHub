@@ -47,6 +47,31 @@ function renderGroupForm({
   );
 }
 
+function renderOrientationForm() {
+  return renderToStaticMarkup(
+    <EntityForm
+      role="administrador"
+      user={{}}
+      collection="orientacoes"
+      record={{ idOrientacao: 99, idCurso: "", rmProfessor: "", turma: "A" }}
+      data={{
+        alunos: [],
+        cursos: [{ idCurso: 10, nome: "Desenvolvimento de Sistemas" }],
+        etecs: [],
+        grupos: [],
+        orientacoes: [],
+        professores: [{ rmProfessor: 500, email: "professor@example.test" }],
+        tccs: [],
+      }}
+      editing={false}
+      formError=""
+      onChange={() => {}}
+      onClose={() => {}}
+      onSave={() => {}}
+    />,
+  );
+}
+
 describe("professor group creation", () => {
   it("shows only ungrouped students from the selected orientation's course and class", () => {
     const markup = renderGroupForm({
@@ -89,5 +114,15 @@ describe("professor group creation", () => {
     });
 
     expect(markup).toContain('max="2"');
+  });
+});
+
+describe("administrator orientation creation", () => {
+  it("does not render the auto-generated orientation key field", () => {
+    const markup = renderOrientationForm();
+
+    expect(markup).not.toContain("Orientação · chave");
+    expect(markup).toContain("Identificador do curso");
+    expect(markup).toContain("RM do professor");
   });
 });
