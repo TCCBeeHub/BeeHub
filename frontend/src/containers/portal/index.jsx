@@ -22,6 +22,7 @@ import { Dashboard } from "./Dashboard";
 import { ConversationPage } from "./ConversationPage";
 import { EntityForm, DetailDialog } from "./EntityForms";
 import { GroupWorkspacePage } from "./GroupWorkspacePage";
+import { StudentTccPage } from "./StudentTccPage";
 import { ResourcePage } from "./ResourcePage";
 import { EmptyState, GroupCards, PageHeading, PublicCourseTccPage, ThemeToggle, UserProfilePage, StudentGroupCard } from "./PortalShared";
 import "./portal.css";
@@ -440,6 +441,14 @@ export function PortalApp() {
         />
         <GroupCards data={data} groups={groups} />
       </>
+    );
+  } else if (role === "aluno" && section === "tccs") {
+    page = (
+      <StudentTccPage
+        data={data}
+        groupId={studentGroupId}
+        onRefresh={() => refreshPortal()}
+      />
     );
   } else if (isDetails) {
     const targetCollection = "tccs";

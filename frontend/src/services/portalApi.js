@@ -432,13 +432,20 @@ export function createEntity(collection, record) {
   // Rota especial para TCC (o backend exige o ID do grupo na URL
   // e preenche data e status sozinho)
   if (collection === "tccs") {
-    const { idGrupo, tema, descricao } = record;
+    const {
+      idGrupo,
+      tema,
+      descricao,
+      linkArtigo,
+      linkSite,
+      linkSlide,
+    } = record;
     if (idGrupo == null || idGrupo === "") {
       throw new Error("Você precisa estar vinculado a um grupo para cadastrar o TCC.");
     }
     return apiRequest(`/tcc/grupo/${enc(idGrupo)}`, {
       method: "POST",
-      body: { tema, descricao },
+      body: { tema, descricao, linkArtigo, linkSite, linkSlide },
     });
   }
 
@@ -470,11 +477,23 @@ export function updateStudentTcc(idGrupo, record) {
   return apiRequest(`/tcc/grupo/${enc(idGrupo)}`, {
     method: "PUT",
     body: {
+      tema: record.tema,
       descricao: record.descricao,
       linkArtigo: record.linkArtigo,
       linkSite: record.linkSite,
       linkSlide: record.linkSlide,
     },
+  });
+}
+
+export function getPublicationVoteStatus(codTcc, signal) {
+  return apiRequest(`/tcc/${enc(codTcc)}/votacao-publicacao`, { signal });
+}
+
+export function voteForTccPublication(codTcc, desejaPublicar) {
+  return apiRequest(`/tcc/${enc(codTcc)}/votacao-publicacao`, {
+    method: "POST",
+    body: { desejaPublicar },
   });
 }
 

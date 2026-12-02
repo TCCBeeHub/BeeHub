@@ -3,10 +3,12 @@ package com.beehub.controller;
 import com.beehub.dto.comum.TccResumoDTO;
 import com.beehub.dto.request.TccRequestDTO;
 import com.beehub.dto.request.TccAlunoRequestAtualizarDTO;
+import com.beehub.dto.request.VotoPublicacaoTccRequestDTO;
 import com.beehub.dto.response.TccPublicadoResponseDTO;
 import com.beehub.dto.response.TccResponseDTO;
 import com.beehub.dto.response.TccStatusResponseDTO;
 import com.beehub.dto.response.TccOrientacaoDTO;
+import com.beehub.dto.response.VotacaoPublicacaoTccResponseDTO;
 import com.beehub.dto.update.TccRequestAtualizarDTO;
 import com.beehub.security.SessaoValidator;
 import com.beehub.service.TccService;
@@ -112,6 +114,25 @@ public class TccController {
                                             HttpSession session){
         Long rmProfessor = sessaoValidator.validarProfessorLogado(session);
         return tccService.publicarTcc(codTcc, rmProfessor);
+    }
+
+    @GetMapping("/{codTcc}/votacao-publicacao")
+    @ResponseStatus(HttpStatus.OK)
+    public VotacaoPublicacaoTccResponseDTO obterVotacaoPublicacao(
+            @PathVariable Long codTcc,
+            HttpSession session){
+        Long rmAluno = sessaoValidator.validarAlunoLogado(session);
+        return tccService.obterVotacaoPublicacao(codTcc, rmAluno);
+    }
+
+    @PostMapping("/{codTcc}/votacao-publicacao")
+    @ResponseStatus(HttpStatus.OK)
+    public VotacaoPublicacaoTccResponseDTO votarPublicacao(
+            @PathVariable Long codTcc,
+            @Valid @RequestBody VotoPublicacaoTccRequestDTO dto,
+            HttpSession session){
+        Long rmAluno = sessaoValidator.validarAlunoLogado(session);
+        return tccService.votarPublicacao(codTcc, dto, rmAluno);
     }
 
     @DeleteMapping("/grupo/{idGrupo}")

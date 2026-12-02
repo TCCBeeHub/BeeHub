@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "tcc")
@@ -42,6 +44,12 @@ public class Tcc {
     @OneToOne
     @JoinColumn(name = "id_grupo", unique = true, nullable = false)
     private Grupo grupo;
+
+    @Column
+    private Boolean votacaoPublicacaoEncerrada = false;
+
+    @OneToMany(mappedBy = "tcc", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<VotoPublicacaoTcc> votosPublicacao = new ArrayList<>();
 
     @PrePersist
     public void prePersist(){

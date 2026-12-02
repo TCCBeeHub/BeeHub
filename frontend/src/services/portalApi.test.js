@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEntity, deleteEntity, getPortalData, updateStudentTcc } from "./portalApi";
+import {
+  createEntity,
+  deleteEntity,
+  getPublicationVoteStatus,
+  getPortalData,
+  updateStudentTcc,
+  voteForTccPublication,
+} from "./portalApi";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -37,10 +44,32 @@ describe("TCC updates", () => {
 
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/tcc\/grupo\/42$/);
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      tema: "BeeHub",
       descricao: "",
       linkArtigo: "",
       linkSite: "",
       linkSlide: "",
+    });
+  });
+
+  it("loads and submits publication votes through the TCC endpoint", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ meuVoto: null }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ meuVoto: true }), { status: 200 }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await getPublicationVoteStatus(42);
+    await voteForTccPublication(42, true);
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/tcc\/42\/votacao-publicacao$/);
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/tcc\/42\/votacao-publicacao$/);
+    expect(fetchMock.mock.calls[1][1].method).toBe("POST");
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
+      desejaPublicar: true,
     });
   });
 

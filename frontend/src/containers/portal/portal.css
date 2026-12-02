@@ -3045,3 +3045,149 @@
   background: var(--bg-input);
   color: var(--text-main);
 }
+
+.student-tcc-panel {
+  display: grid;
+  gap: 18px;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.student-tcc-heading,
+.tcc-progress-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.student-tcc-heading h2 {
+  margin-top: 5px;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.student-tcc-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.student-tcc-form .student-tcc-description,
+.student-tcc-form > .form-error,
+.student-tcc-form > .student-tcc-notice,
+.student-tcc-form > .student-tcc-actions {
+  grid-column: 1 / -1;
+}
+
+.student-tcc-form .form-field > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.student-tcc-form .form-field input,
+.student-tcc-form .form-field textarea {
+  min-height: 42px;
+  border-color: var(--line);
+  background: var(--soft);
+  font-size: 12px;
+}
+
+.student-tcc-form .form-field textarea {
+  min-height: 140px;
+}
+
+.student-tcc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.student-tcc-notice,
+.student-tcc-feedback {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--soft);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.student-tcc-feedback {
+  border-color: #ead9bd;
+  background: var(--gold-soft);
+}
+
+.student-tcc-feedback p {
+  margin-top: 5px;
+  white-space: pre-wrap;
+}
+
+.student-tcc-vote {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+
+.student-tcc-vote h3 {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.student-tcc-vote p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.tcc-progress {
+  display: grid;
+  gap: 8px;
+}
+
+.tcc-progress-heading {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.tcc-progress-heading span {
+  color: var(--purple);
+  font-weight: 750;
+}
+
+.tcc-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.tcc-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--purple), var(--gold));
+  transition: width 180ms ease;
+}
+
+.tcc-progress small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+@media (max-width: 640px) {
+  .student-tcc-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .student-tcc-heading {
+    align-items: flex-start;
+  }
+}

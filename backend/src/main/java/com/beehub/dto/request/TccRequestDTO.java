@@ -1,11 +1,13 @@
 package com.beehub.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public record TccRequestDTO(
-    @NotBlank(message = "Insira o tema do TCC")
+    @NotNull(message = "O tema do TCC não pode ser nulo")
     String tema,
 
-    @NotBlank(message = "O seu TCC precisa de uma descrição")
-    String descricao
+    String descricao,
+    String linkArtigo,
+    String linkSite,
+    String linkSlide
 ) {}

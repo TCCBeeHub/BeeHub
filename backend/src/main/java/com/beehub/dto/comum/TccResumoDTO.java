@@ -9,6 +9,9 @@ public record TccResumoDTO(
         String nomeGrupo,
         String tema,
         String descricao,
+        String linkArtigo,
+        String linkSite,
+        String linkSlide,
         StatusTcc status,
         String feedbackOrientador,
         LocalDate dataCriacao

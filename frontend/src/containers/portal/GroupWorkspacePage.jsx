@@ -3,6 +3,7 @@ import { ArrowLeft, Check, FileText, MessageCircle, Pencil, Send, Trash2, UsersR
 import { Link } from "react-router-dom";
 import { updateProfessorGroupTcc, transitionTcc, adicionarAlunoAoGrupo } from "../../services/portalApi";
 import { STATUS_LABELS, orientationSummary } from "./portal-data";
+import { TccProgress } from "./TccProgress";
 import { ConversationPage } from "./ConversationPage";
 import { EmptyState, PageHeading, SafeExternalLink } from "./PortalShared";
 
@@ -247,6 +248,7 @@ export function GroupWorkspacePage({
         </div>
         {tcc ? (
           <>
+            <TccProgress tcc={tcc} />
             <div className="group-tcc-detail">
               <span className="group-tcc-icon"><FileText size={19} /></span>
               <div><small>{tcc.codTCC}</small><h3>{tcc.tema}</h3></div>
@@ -290,11 +292,6 @@ export function GroupWorkspacePage({
                           Solicitar correção
                         </button>
                       </>
-                    )}
-                    {tcc.status === "APROVADO" && (
-                      <button className="button button-primary" onClick={() => updateTccStatus("publicar")} disabled={tccBusy}>
-                        Publicar TCC
-                      </button>
                     )}
                   </div>
                 )}
